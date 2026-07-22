@@ -19,6 +19,13 @@ MS-DOS Edit's interface, WordPerfect's simplicity. One small binary
 > 0.1.0 should be considered suitable for evaluation and backed-up work, not
 > as the only copy of irreplaceable data.
 
+<p align="center">
+  <img src="assets/mdperfect.png"
+       alt="mdperfect editing Markdown in its formatted terminal view"
+       width="900">
+</p>
+
+
 ```
  File  Edit  View  Help
 ┌──────────────────────────────────────────────┐
