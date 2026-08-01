@@ -40,12 +40,16 @@ $RECYCLE.BIN/
 *.dump
 
 # Generated archives and release packages
+/mdperfect-*-windows-*.exe
 *.zip
 *.tar
 *.tar.gz
 *.tgz
 *.7z
 *.rar
+
+# Local revision inputs
+/user_inputs/
 
 # Rust profiling / coverage outputs
 *.profraw

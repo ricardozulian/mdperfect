@@ -1918,9 +1918,29 @@ impl App {
                 }
                 let max_row = self.formatted.line_count().saturating_sub(1) as isize;
                 let target = (row as isize + delta).clamp(0, max_row) as usize;
-                self.cursor = self
-                    .formatted
-                    .offset_at(self.buffer.text(), target, goal as u16);
+                if target != row {
+                    let step = delta.signum();
+                    let mut probe = target as isize;
+                    while (0..=max_row).contains(&probe) {
+                        let candidate = self.formatted.offset_at(
+                            self.buffer.text(),
+                            probe as usize,
+                            goal as u16,
+                        );
+                        let (candidate_row, _) =
+                            self.formatted.visual_of(self.buffer.text(), candidate);
+                        let reached = if step < 0 {
+                            candidate_row < row && candidate_row <= target
+                        } else {
+                            candidate_row > row && candidate_row >= target
+                        };
+                        if reached {
+                            self.cursor = candidate;
+                            break;
+                        }
+                        probe += step;
+                    }
+                }
                 self.goal_col = Some(goal);
             }
         }
@@ -2491,6 +2511,34 @@ mod tests {
         assert_eq!(a.buffer.text(), src, "table should not change");
         a.handle(Action::Backspace);
         assert_eq!(a.buffer.text(), src);
+    }
+
+    #[test]
+    fn formatted_up_skips_unaddressable_blank_line() {
+        let src = "above\n\nbelow\n";
+        let mut a = fmt_app(src);
+        a.cursor = src.find("below").unwrap();
+
+        a.handle(Action::Move {
+            motion: Motion::Up,
+            select: false,
+        });
+
+        assert_eq!(a.cursor, src.find("above").unwrap());
+    }
+
+    #[test]
+    fn formatted_down_skips_table_header_separator() {
+        let src = "| a | b |\n|---|---|\n| 1 | 2 |\n";
+        let mut a = fmt_app(src);
+        a.cursor = src.find('a').unwrap();
+
+        a.handle(Action::Move {
+            motion: Motion::Down,
+            select: false,
+        });
+
+        assert_eq!(a.cursor, src.find('1').unwrap());
     }
 
     #[test]
