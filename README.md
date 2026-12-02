@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **Development has moved to [mdtools](https://github.com/ricardozulian/mdtools).**
+> That repository (0.2.0 and later) contains both mdperfect and mdpad. This repository is archived and will not receive further updates.
+
 # mdperfect
 
 A Markdown editor for the terminal that works like the editors you miss:
